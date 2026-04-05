@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IELTS Reading Lesson 1</title>
+
+<style>
+body{
+  font-family: Arial;
+  margin:0;
+  background: linear-gradient(120deg,#4facfe,#00f2fe);
+}
+.container{
+  max-width:1000px;
+  margin:auto;
+  background:#fff;
+  padding:20px;
+  margin-top:20px;
+  border-radius:10px;
+}
+h1,h2{text-align:center}
+input,button{
+  padding:10px;
+  margin:5px;
+  border-radius:5px;
+}
+button{
+  background:#4facfe;
+  color:#fff;
+  border:none;
+}
+.question{
+  padding:10px;
+  border-bottom:1px solid #ddd;
+}
+.correct{color:green}
+.wrong{color:red}
+table{
+  width:100%;
+  border-collapse:collapse;
+}
+th,td{
+  border:1px solid #ddd;
+  padding:8px;
+  text-align:center;
+}
+@media(max-width:600px){
+  .container{padding:10px;}
+}
+</style>
+</head>
+
+<body>
+
+<div class="container" id="login">
+  <h1>IELTS Reading Lesson 1</h1>
+  <input id="name" placeholder="Họ tên"><br>
+  <input id="class" placeholder="Lớp"><br>
+  <button onclick="start()">Bắt đầu</button>
+</div>
+
+<div class="container" id="quiz" style="display:none">
+  <h2>Bài trắc nghiệm</h2>
+  <div id="questions"></div>
+  <button onclick="submitQuiz()">Nộp bài</button>
+</div>
+
+<div class="container" id="result" style="display:none"></div>
+
+<div class="container">
+  <h2>Bảng tổng hợp</h2>
+  <table>
+    <thead>
+      <tr><th>STT</th><th>Họ tên</th><th>Lớp</th><th>Đúng</th><th>Điểm</th><th>Thời gian</th></tr>
+    </thead>
+    <tbody id="tableData"></tbody>
+  </table>
+  <button onclick="clearData()">Xóa bảng</button>
+</div>
+
+<script>
+
+const data = [
+["green roofs","mái nhà xanh"],
+["rooftops","mái nhà"],
+["vegetable gardens","vườn rau"],
+["lush foliage","tán lá xanh tốt"],
+["private companies","công ty tư nhân"],
+["city authorities","chính quyền thành phố"],
+["invest in","đầu tư vào"],
+["wide-ranging benefits","lợi ích rộng lớn"],
+["energy costs","chi phí năng lượng"],
+["mitigate","giảm thiểu"],
+["risk of floods","nguy cơ lũ lụt"],
+["urban wildlife","động vật đô thị"],
+["tackle air pollution","giải quyết ô nhiễm không khí"],
+["grow food","trồng thực phẩm"],
+["urban designs","thiết kế đô thị"],
+["adapt to","thích nghi với"],
+["monumental problems","vấn đề nghiêm trọng"],
+["access to resources","tiếp cận tài nguyên"],
+["green space","không gian xanh"],
+["urban development","phát triển đô thị"],
+["institutions","các tổ chức"],
+["crucial","quan trọng"],
+["ensure success","đảm bảo thành công"],
+["research","nghiên cứu"],
+["investigate","điều tra"],
+["rooftop spaces","không gian trên mái"],
+["local governments","chính quyền địa phương"],
+["major role","vai trò chính"],
+["forward-thinking policies","chính sách tiến bộ"],
+["pave the way","mở đường"],
+["ongoing research","nghiên cứu đang diễn ra"],
+["integrate","tích hợp"],
+["living walls","tường cây xanh"],
+["environmentally friendly","thân thiện môi trường"],
+["covered with greenery","phủ cây xanh"],
+["growing medium","giá thể trồng"],
+["drainage systems","hệ thống thoát nước"],
+["street trees","cây đường phố"],
+["manage water","quản lý nước"],
+["built environment","môi trường xây dựng"],
+["sustainable","bền vững"],
+["evidence","bằng chứng"],
+["social value","giá trị xã hội"],
+["prescribe","kê đơn"],
+["gardening","làm vườn"],
+["anxiety","lo âu"],
+["depression","trầm cảm"],
+["basic green spaces","không gian xanh cơ bản"],
+["quality of life","chất lượng cuộc sống"],
+["dementia sufferers","người mắc chứng sa sút trí tuệ"],
+["avoid obesity","tránh béo phì"],
+["mainstream","phổ biến"],
+["expansive roofs","mái rộng"],
+["accessible roofs","mái có thể tiếp cận"],
+["food-producing roofs","mái sản xuất thực phẩm"],
+["policy requiring","chính sách yêu cầu"],
+["urban farms","nông trại đô thị"],
+["encourage development","khuyến khích phát triển"],
+["newer buildings","các tòa nhà mới"],
+["install","lắp đặt"],
+["roof height","độ cao mái"],
+["distribute water","phân phối nước"],
+["maintain plants","duy trì cây"],
+["edible roofs","mái ăn được"],
+["retro-fit","cải tạo"],
+["hold greater weight","chịu tải lớn hơn"],
+["variety of plants","đa dạng cây"],
+["public authorities","cơ quan công quyền"],
+["private investors","nhà đầu tư tư nhân"],
+["maintaining buildings","bảo trì tòa nhà"],
+["acquire new skills","học kỹ năng mới"],
+["landscaping","thiết kế cảnh quan"],
+["volunteers","tình nguyện viên"],
+["drainage paths","đường thoát nước"],
+["health and safety requirements","yêu cầu an toàn"],
+["public access","quyền truy cập công cộng"],
+["planning restrictions","hạn chế quy hoạch"],
+["installation","việc lắp đặt"],
+["convince investors","thuyết phục nhà đầu tư"],
+["developers","nhà phát triển"],
+["worthwhile","đáng giá"],
+["economic arguments","lập luận kinh tế"],
+["natural capital","vốn tự nhiên"],
+["flood damage","thiệt hại do lũ"],
+["climate change","biến đổi khí hậu"],
+["expertise","chuyên môn"],
+["official standards","tiêu chuẩn chính thức"],
+["constructed","được xây dựng"],
+["maintained properly","được bảo trì đúng cách"],
+["function well","hoạt động tốt"],
+["science and technology","khoa học công nghệ"],
+["blue roofs","mái xanh nước"],
+["solar panels","tấm pin mặt trời"],
+["brown roofs","mái đất"],
+["biodiversity","đa dạng sinh học"],
+["sustainable economy","kinh tế bền vững"],
+["barriers","rào cản"],
+["potential","tiềm năng"],
+["transform cities","biến đổi thành phố"],
+["replicate success","nhân rộng thành công"],
+["global trend","xu hướng toàn cầu"]
+];
+
+function shuffle(arr){
+  return arr.sort(()=>Math.random()-0.5);
+}
+
+let questions = data.map((item,i)=>{
+  let correct = item[1];
+  let wrongs = shuffle(data.map(x=>x[1]).filter(x=>x!==correct)).slice(0,3);
+  let options = shuffle([correct,...wrongs]);
+  return {
+    q:item[0],
+    options:options,
+    correct:options.indexOf(correct)
+  }
+});
+
+let student={};
+
+function start(){
+  student.name=name.value;
+  student.class=document.getElementById("class").value;
+  if(!student.name||!student.class) return alert("Nhập đủ!");
+  login.style.display="none";
+  quiz.style.display="block";
+  loadQ();
+}
+
+function loadQ(){
+  questions.forEach((q,i)=>{
+    let html=`<div class="question"><b>Câu ${i+1}: ${q.q}</b><br>`;
+    q.options.forEach((op,j)=>{
+      html+=`<label><input type="radio" name="q${i}" value="${j}"> ${op}</label><br>`;
+    });
+    html+=`</div>`;
+    document.getElementById("questions").innerHTML+=html;
+  });
+}
+
+function submitQuiz(){
+  let correct=0;
+  let html="";
+  questions.forEach((q,i)=>{
+    let choose=document.querySelector(`input[name=q${i}]:checked`);
+    let user=choose?choose.value:-1;
+    if(user==q.correct) correct++;
+    html+=`Câu ${i+1}: <span class="${user==q.correct?'correct':'wrong'}">${user==q.correct?'Đúng':'Sai'}</span><br>`;
+  });
+
+  let score=(correct/100*10).toFixed(2);
+
+  quiz.style.display="none";
+  result.style.display="block";
+  result.innerHTML=`
+  <h2>Kết quả</h2>
+  <p>Đúng: ${correct}/100</p>
+  <p>Điểm: ${score}</p>
+  ${html}
+  <button onclick="location.reload()">Làm lại</button>
+  `;
+
+  save(correct,score);
+}
+
+function save(c,s){
+  let arr=JSON.parse(localStorage.getItem("data")||"[]");
+  arr.push({
+    name:student.name,
+    class:student.class,
+    correct:c,
+    score:s,
+    time:new Date().toLocaleString()
+  });
+  localStorage.setItem("data",JSON.stringify(arr));
+  loadTable();
+}
+
+function loadTable(){
+  let arr=JSON.parse(localStorage.getItem("data")||"[]");
+  let html="";
+  arr.forEach((d,i)=>{
+    html+=`<tr>
+    <td>${i+1}</td>
+    <td>${d.name}</td>
+    <td>${d.class}</td>
+    <td>${d.correct}</td>
+    <td>${d.score}</td>
+    <td>${d.time}</td>
+    </tr>`;
+  });
+  tableData.innerHTML=html;
+}
+loadTable();
+
+function clearData(){
+  localStorage.removeItem("data");
+  loadTable();
+}
+
+</script>
+
+</body>
+</html>
